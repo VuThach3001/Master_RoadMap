@@ -1,0 +1,73 @@
+$date
+	Wed Nov  4 05:42:04 2026
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1ps
+$end
+$scope module tb_register_8bit $end
+$var wire 8 ! q [7:0] $end
+$var reg 1 " clk $end
+$var reg 8 # d [7:0] $end
+$var reg 1 $ enable $end
+$var reg 1 % reset $end
+$scope module dut $end
+$var wire 1 " clk $end
+$var wire 8 & d [7:0] $end
+$var wire 1 $ enable $end
+$var wire 1 % reset $end
+$var reg 8 ' q [7:0] $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+$comment Show the parameter values. $end
+$dumpall
+$end
+#0
+$dumpvars
+bx '
+b0 &
+0%
+0$
+b0 #
+0"
+bx !
+$end
+#5000
+1"
+#10000
+b11111111 #
+b11111111 &
+1$
+1%
+0"
+#15000
+b0 !
+b0 '
+1"
+#20000
+b1011010 #
+b1011010 &
+0%
+0"
+#25000
+b1011010 !
+b1011010 '
+1"
+#30000
+b10100101 #
+b10100101 &
+0$
+0"
+#35000
+1"
+#40000
+1$
+0"
+#45000
+b10100101 !
+b10100101 '
+1"
+#46000

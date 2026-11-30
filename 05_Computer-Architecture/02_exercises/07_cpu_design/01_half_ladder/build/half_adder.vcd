@@ -1,0 +1,53 @@
+$date
+	Wed Oct 21 19:51:39 2026
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1ps
+$end
+$scope module tb_half_adder $end
+$var wire 1 ! sum $end
+$var wire 1 " carry $end
+$var reg 1 # a $end
+$var reg 1 $ b $end
+$var reg 2 % expected [1:0] $end
+$var integer 32 & vector [31:0] $end
+$scope module dut $end
+$var wire 1 # a $end
+$var wire 1 $ b $end
+$var wire 1 " carry $end
+$var wire 1 ! sum $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+$comment Show the parameter values. $end
+$dumpall
+$end
+#0
+$dumpvars
+b0 &
+b0 %
+0$
+0#
+0"
+0!
+$end
+#5000
+1!
+b1 %
+1$
+b1 &
+#10000
+1#
+0$
+b10 &
+#15000
+0!
+1"
+b10 %
+1$
+b11 &
+#20000
+b100 &

@@ -1,0 +1,50 @@
+$date
+	Wed Nov  4 10:16:03 2026
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1ps
+$end
+$scope module tb_rom $end
+$var wire 3 ! data [2:0] $end
+$var reg 2 " address [1:0] $end
+$var integer 32 # i [31:0] $end
+$scope module dut $end
+$var wire 2 $ address [1:0] $end
+$var reg 3 % data [2:0] $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+$comment Show the parameter values. $end
+$dumpall
+$end
+#0
+$dumpvars
+b11 %
+b0 $
+b0 #
+b0 "
+b11 !
+$end
+#5000
+b110 !
+b110 %
+b1 "
+b1 $
+b1 #
+#10000
+b100 !
+b100 %
+b10 "
+b10 $
+b10 #
+#15000
+b10 !
+b10 %
+b11 "
+b11 $
+b11 #
+#20000
+b100 #

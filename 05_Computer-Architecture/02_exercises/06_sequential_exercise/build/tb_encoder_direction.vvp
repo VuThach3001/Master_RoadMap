@@ -1,0 +1,133 @@
+#! /ucrt64/bin/vvp
+:ivl_version "13.0 (stable)" "(v13_0)";
+:ivl_delay_selection "TYPICAL";
+:vpi_time_precision + 0;
+:vpi_module "C:\Users\daveb\AppData\Local\Programs\NeoHDL\ucrt64\lib\ivl\system.vpi";
+:vpi_module "C:\Users\daveb\AppData\Local\Programs\NeoHDL\ucrt64\lib\ivl\vhdl_sys.vpi";
+:vpi_module "C:\Users\daveb\AppData\Local\Programs\NeoHDL\ucrt64\lib\ivl\vhdl_textio.vpi";
+:vpi_module "C:\Users\daveb\AppData\Local\Programs\NeoHDL\ucrt64\lib\ivl\v2005_math.vpi";
+:vpi_module "C:\Users\daveb\AppData\Local\Programs\NeoHDL\ucrt64\lib\ivl\va_math.vpi";
+:vpi_module "C:\Users\daveb\AppData\Local\Programs\NeoHDL\ucrt64\lib\ivl\v2009.vpi";
+S_0000019a4e7d6c60 .scope package, "$unit" "$unit" 2 1;
+ .timescale 0 0;
+S_0000019a4e7d6df0 .scope module, "tb_encoder_direction" "tb_encoder_direction" 3 1;
+ .timescale 0 0;
+v0000019a4e7bf500_0 .var "A", 0 0;
+v0000019a4e7bf5a0_0 .var "B", 0 0;
+v0000019a4e81ee20_0 .net "Q", 0 0, v0000019a4e7bdc00_0;  1 drivers
+v0000019a4e81eb00_0 .var "expected", 0 0;
+v0000019a4e81ec40_0 .var "reset", 0 0;
+v0000019a4e81e740_0 .var/i "sample", 31 0;
+S_0000019a4e7bd9d0 .scope module, "dut" "encoder_direction" 3 6, 4 1 0, S_0000019a4e7d6df0;
+ .timescale 0 0;
+    .port_info 0 /INPUT 1 "A";
+    .port_info 1 /INPUT 1 "B";
+    .port_info 2 /INPUT 1 "reset";
+    .port_info 3 /OUTPUT 1 "Q";
+v0000019a4e7bdb60_0 .net "A", 0 0, v0000019a4e7bf500_0;  1 drivers
+v0000019a4e794710_0 .net "B", 0 0, v0000019a4e7bf5a0_0;  1 drivers
+v0000019a4e7bdc00_0 .var "Q", 0 0;
+v0000019a4e7bdca0_0 .net "reset", 0 0, v0000019a4e81ec40_0;  1 drivers
+E_0000019a4e7be9c0 .event posedge, v0000019a4e7bdca0_0, v0000019a4e7bdb60_0;
+    .scope S_0000019a4e7bd9d0;
+T_0 ;
+    %wait E_0000019a4e7be9c0;
+    %load/vec4 v0000019a4e7bdca0_0;
+    %flag_set/vec4 8;
+    %jmp/0xz  T_0.0, 8;
+    %pushi/vec4 0, 0, 1;
+    %assign/vec4 v0000019a4e7bdc00_0, 0;
+    %jmp T_0.1;
+T_0.0 ;
+    %load/vec4 v0000019a4e794710_0;
+    %assign/vec4 v0000019a4e7bdc00_0, 0;
+T_0.1 ;
+    %jmp T_0;
+    .thread T_0;
+    .scope S_0000019a4e7d6df0;
+T_1 ;
+    %vpi_call/w 3 9 "$dumpfile", "build/encoder_direction.vcd" {0 0 0};
+    %vpi_call/w 3 10 "$dumpvars", 32'sb00000000000000000000000000000000, S_0000019a4e7d6df0 {0 0 0};
+    %pushi/vec4 0, 0, 1;
+    %store/vec4 v0000019a4e7bf500_0, 0, 1;
+    %pushi/vec4 0, 0, 1;
+    %store/vec4 v0000019a4e7bf5a0_0, 0, 1;
+    %pushi/vec4 1, 0, 1;
+    %store/vec4 v0000019a4e81ec40_0, 0, 1;
+    %pushi/vec4 0, 0, 1;
+    %store/vec4 v0000019a4e81eb00_0, 0, 1;
+    %delay 2, 0;
+    %pushi/vec4 0, 0, 1;
+    %store/vec4 v0000019a4e81ec40_0, 0, 1;
+    %pushi/vec4 0, 0, 32;
+    %store/vec4 v0000019a4e81e740_0, 0, 32;
+T_1.0 ; Top of for-loop
+    %load/vec4 v0000019a4e81e740_0;
+    %cmpi/s 5, 0, 32;
+	  %jmp/0xz T_1.1, 5;
+    %load/vec4 v0000019a4e81e740_0;
+    %cmpi/s 2, 0, 32;
+    %flag_get/vec4 5;
+    %jmp/1 T_1.3, 5;
+    %load/vec4 v0000019a4e81e740_0;
+    %pushi/vec4 4, 0, 32;
+    %cmp/e;
+    %flag_get/vec4 4;
+    %or;
+T_1.3;
+    %store/vec4 v0000019a4e7bf5a0_0, 0, 1;
+    %delay 2, 0;
+    %pushi/vec4 1, 0, 1;
+    %store/vec4 v0000019a4e7bf500_0, 0, 1;
+    %delay 1, 0;
+    %load/vec4 v0000019a4e7bf5a0_0;
+    %store/vec4 v0000019a4e81eb00_0, 0, 1;
+    %load/vec4 v0000019a4e81ee20_0;
+    %load/vec4 v0000019a4e81eb00_0;
+    %cmp/ne;
+    %jmp/0xz  T_1.4, 6;
+    %load/vec4 v0000019a4e81e740_0;
+    %addi 1, 0, 32;
+    %vpi_call/w 3 24 "$fatal", 32'sb00000000000000000000000000000001, "FAIL: sample=%0d B=%b Q=%b", S<0,vec4,s32>, v0000019a4e7bf5a0_0, v0000019a4e81ee20_0 {1 0 0};
+T_1.4 ;
+    %load/vec4 v0000019a4e81e740_0;
+    %addi 1, 0, 32;
+    %load/vec4 v0000019a4e81ee20_0;
+    %flag_set/vec4 8;
+    %jmp/0 T_1.6, 8;
+    %pushi/vec4 4408151, 0, 24; draw_string_vec4
+    %jmp/1 T_1.7, 8;
+T_1.6 ; End of true expr.
+    %pushi/vec4 17239, 0, 24; draw_string_vec4
+    %jmp/0 T_1.7, 8;
+ ; End of false expr.
+    %blend;
+T_1.7;
+    %vpi_call/w 3 25 "$display", "sample=%0d B=%b -> Q=%b (%s)", S<1,vec4,s32>, v0000019a4e7bf5a0_0, v0000019a4e81ee20_0, S<0,vec4,u24> {2 0 0};
+    %delay 2, 0;
+    %pushi/vec4 0, 0, 1;
+    %store/vec4 v0000019a4e7bf500_0, 0, 1;
+    %delay 1, 0;
+    %load/vec4 v0000019a4e81ee20_0;
+    %load/vec4 v0000019a4e81eb00_0;
+    %cmp/ne;
+    %jmp/0xz  T_1.8, 6;
+    %vpi_call/w 3 29 "$fatal", 32'sb00000000000000000000000000000001, "FAIL: Q did not hold between A rising edges" {0 0 0};
+T_1.8 ;
+T_1.2 ; for-loop step statement
+    %load/vec4 v0000019a4e81e740_0;
+    %addi 1, 0, 32;
+    %store/vec4 v0000019a4e81e740_0, 0, 32;
+    %jmp T_1.0;
+T_1.1 ; for-loop exit label
+    %vpi_call/w 3 32 "$display", "PASS: captured 1,1,0,0,1 and held Q between rising edges." {0 0 0};
+    %vpi_call/w 3 33 "$finish" {0 0 0};
+    %end;
+    .thread T_1;
+# The file index is used to find the file name in the following table.
+:file_names 5;
+    "N/A";
+    "<interactive>";
+    "-";
+    "tb_encoder_direction.sv";
+    "encoder_direction.sv";

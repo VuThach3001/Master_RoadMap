@@ -1,0 +1,44 @@
+$date
+	Wed Oct 21 19:20:01 2026
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1s
+$end
+$scope module tb_and_gate $end
+$var wire 1 ! y $end
+$var reg 1 " a $end
+$var reg 1 # b $end
+$var integer 32 $ vector [31:0] $end
+$scope module dut $end
+$var wire 1 " a $end
+$var wire 1 # b $end
+$var wire 1 ! y $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+$comment Show the parameter values. $end
+$dumpall
+$end
+#0
+$dumpvars
+b0 $
+0#
+0"
+0!
+$end
+#5
+1#
+b1 $
+#10
+1"
+0#
+b10 $
+#15
+1!
+1#
+b11 $
+#20
+b100 $

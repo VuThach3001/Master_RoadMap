@@ -1,0 +1,102 @@
+#! /ucrt64/bin/vvp
+:ivl_version "13.0 (stable)" "(v13_0)";
+:ivl_delay_selection "TYPICAL";
+:vpi_time_precision - 12;
+:vpi_module "C:\Users\daveb\AppData\Local\Programs\NeoHDL\ucrt64\lib\ivl\system.vpi";
+:vpi_module "C:\Users\daveb\AppData\Local\Programs\NeoHDL\ucrt64\lib\ivl\vhdl_sys.vpi";
+:vpi_module "C:\Users\daveb\AppData\Local\Programs\NeoHDL\ucrt64\lib\ivl\vhdl_textio.vpi";
+:vpi_module "C:\Users\daveb\AppData\Local\Programs\NeoHDL\ucrt64\lib\ivl\v2005_math.vpi";
+:vpi_module "C:\Users\daveb\AppData\Local\Programs\NeoHDL\ucrt64\lib\ivl\va_math.vpi";
+:vpi_module "C:\Users\daveb\AppData\Local\Programs\NeoHDL\ucrt64\lib\ivl\v2009.vpi";
+S_000001ee9ceee750 .scope package, "$unit" "$unit" 2 1;
+ .timescale 0 0;
+S_000001ee9ceefc80 .scope module, "tb_full_adder" "tb_full_adder" 3 3;
+ .timescale -9 -12;
+v000001ee9cefe5c0_0 .var "a", 0 0;
+v000001ee9cefefc0_0 .var "b", 0 0;
+v000001ee9ceff060_0 .var "cin", 0 0;
+v000001ee9cefe160_0 .net "cout", 0 0, L_000001ee9cf509d0;  1 drivers
+v000001ee9cefef20_0 .var "expected", 1 0;
+v000001ee9cefec00_0 .net "sum", 0 0, L_000001ee9cf03510;  1 drivers
+v000001ee9cefeca0_0 .var/i "vector", 31 0;
+S_000001ee9ceefe10 .scope module, "dut" "full_adder" 3 12, 4 1 0, S_000001ee9ceefc80;
+ .timescale 0 0;
+    .port_info 0 /INPUT 1 "a";
+    .port_info 1 /INPUT 1 "b";
+    .port_info 2 /INPUT 1 "cin";
+    .port_info 3 /OUTPUT 1 "sum";
+    .port_info 4 /OUTPUT 1 "cout";
+L_000001ee9cf03660 .functor XOR 1, v000001ee9cefe5c0_0, v000001ee9cefefc0_0, C4<0>, C4<0>;
+L_000001ee9cf03510 .functor XOR 1, L_000001ee9cf03660, v000001ee9ceff060_0, C4<0>, C4<0>;
+L_000001ee9cf037b0 .functor AND 1, v000001ee9cefe5c0_0, v000001ee9cefefc0_0, C4<1>, C4<1>;
+L_000001ee9cf50880 .functor AND 1, v000001ee9cefe5c0_0, v000001ee9ceff060_0, C4<1>, C4<1>;
+L_000001ee9cf50420 .functor OR 1, L_000001ee9cf037b0, L_000001ee9cf50880, C4<0>, C4<0>;
+L_000001ee9cf50730 .functor AND 1, v000001ee9cefefc0_0, v000001ee9ceff060_0, C4<1>, C4<1>;
+L_000001ee9cf509d0 .functor OR 1, L_000001ee9cf50420, L_000001ee9cf50730, C4<0>, C4<0>;
+v000001ee9ceeffa0_0 .net *"_ivl_0", 0 0, L_000001ee9cf03660;  1 drivers
+v000001ee9cec50f0_0 .net *"_ivl_10", 0 0, L_000001ee9cf50730;  1 drivers
+v000001ee9cec5190_0 .net *"_ivl_4", 0 0, L_000001ee9cf037b0;  1 drivers
+v000001ee9cefea20_0 .net *"_ivl_6", 0 0, L_000001ee9cf50880;  1 drivers
+v000001ee9cefe980_0 .net *"_ivl_8", 0 0, L_000001ee9cf50420;  1 drivers
+v000001ee9cefeac0_0 .net "a", 0 0, v000001ee9cefe5c0_0;  1 drivers
+v000001ee9cefe840_0 .net "b", 0 0, v000001ee9cefefc0_0;  1 drivers
+v000001ee9cefeb60_0 .net "cin", 0 0, v000001ee9ceff060_0;  1 drivers
+v000001ee9cefe2a0_0 .net "cout", 0 0, L_000001ee9cf509d0;  alias, 1 drivers
+v000001ee9cefe3e0_0 .net "sum", 0 0, L_000001ee9cf03510;  alias, 1 drivers
+    .scope S_000001ee9ceefc80;
+T_0 ;
+    %vpi_call/w 3 21 "$dumpfile", "build/full_adder.vcd" {0 0 0};
+    %vpi_call/w 3 22 "$dumpvars", 32'sb00000000000000000000000000000000, S_000001ee9ceefc80 {0 0 0};
+    %pushi/vec4 0, 0, 32;
+    %store/vec4 v000001ee9cefeca0_0, 0, 32;
+T_0.0 ; Top of for-loop
+    %load/vec4 v000001ee9cefeca0_0;
+    %cmpi/s 8, 0, 32;
+	  %jmp/0xz T_0.1, 5;
+    %load/vec4 v000001ee9cefeca0_0;
+    %parti/s 3, 0, 2;
+    %split/vec4 1;
+    %store/vec4 v000001ee9ceff060_0, 0, 1;
+    %split/vec4 1;
+    %store/vec4 v000001ee9cefefc0_0, 0, 1;
+    %store/vec4 v000001ee9cefe5c0_0, 0, 1;
+    %pushi/vec4 0, 0, 1;
+    %load/vec4 v000001ee9cefe5c0_0;
+    %concat/vec4; draw_concat_vec4
+    %pushi/vec4 0, 0, 1;
+    %load/vec4 v000001ee9cefefc0_0;
+    %concat/vec4; draw_concat_vec4
+    %add;
+    %pushi/vec4 0, 0, 1;
+    %load/vec4 v000001ee9ceff060_0;
+    %concat/vec4; draw_concat_vec4
+    %add;
+    %store/vec4 v000001ee9cefef20_0, 0, 2;
+    %delay 1000, 0;
+    %load/vec4 v000001ee9cefe160_0;
+    %load/vec4 v000001ee9cefec00_0;
+    %concat/vec4; draw_concat_vec4
+    %load/vec4 v000001ee9cefef20_0;
+    %cmp/ne;
+    %jmp/0xz  T_0.3, 6;
+    %vpi_call/w 3 30 "$fatal", 32'sb00000000000000000000000000000001, "FAIL: a=%b b=%b cin=%b cout=%b sum=%b expected=%b", v000001ee9cefe5c0_0, v000001ee9cefefc0_0, v000001ee9ceff060_0, v000001ee9cefe160_0, v000001ee9cefec00_0, v000001ee9cefef20_0 {0 0 0};
+T_0.3 ;
+    %vpi_call/w 3 34 "$display", "a=%b b=%b cin=%b -> cout=%b sum=%b", v000001ee9cefe5c0_0, v000001ee9cefefc0_0, v000001ee9ceff060_0, v000001ee9cefe160_0, v000001ee9cefec00_0 {0 0 0};
+    %delay 4000, 0;
+T_0.2 ; for-loop step statement
+    %load/vec4 v000001ee9cefeca0_0;
+    %addi 1, 0, 32;
+    %store/vec4 v000001ee9cefeca0_0, 0, 32;
+    %jmp T_0.0;
+T_0.1 ; for-loop exit label
+    %vpi_call/w 3 38 "$display", "PASS: all 8 input combinations produced the expected output." {0 0 0};
+    %vpi_call/w 3 39 "$finish" {0 0 0};
+    %end;
+    .thread T_0;
+# The file index is used to find the file name in the following table.
+:file_names 5;
+    "N/A";
+    "<interactive>";
+    "-";
+    "tb_full_adder.sv";
+    "full_adder.sv";

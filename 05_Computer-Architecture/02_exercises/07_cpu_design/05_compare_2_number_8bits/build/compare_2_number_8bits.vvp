@@ -1,0 +1,144 @@
+#! /ucrt64/bin/vvp
+:ivl_version "13.0 (stable)" "(v13_0)";
+:ivl_delay_selection "TYPICAL";
+:vpi_time_precision - 12;
+:vpi_module "C:\Users\daveb\AppData\Local\Programs\NeoHDL\ucrt64\lib\ivl\system.vpi";
+:vpi_module "C:\Users\daveb\AppData\Local\Programs\NeoHDL\ucrt64\lib\ivl\vhdl_sys.vpi";
+:vpi_module "C:\Users\daveb\AppData\Local\Programs\NeoHDL\ucrt64\lib\ivl\vhdl_textio.vpi";
+:vpi_module "C:\Users\daveb\AppData\Local\Programs\NeoHDL\ucrt64\lib\ivl\v2005_math.vpi";
+:vpi_module "C:\Users\daveb\AppData\Local\Programs\NeoHDL\ucrt64\lib\ivl\va_math.vpi";
+:vpi_module "C:\Users\daveb\AppData\Local\Programs\NeoHDL\ucrt64\lib\ivl\v2009.vpi";
+S_0000022b4751be20 .scope package, "$unit" "$unit" 2 1;
+ .timescale 0 0;
+S_0000022b474d79a0 .scope module, "tb_compare_2_number_8bits" "tb_compare_2_number_8bits" 3 3;
+ .timescale -9 -12;
+v0000022b47515d40_0 .var "a", 7 0;
+v0000022b475153e0_0 .var "b", 7 0;
+v0000022b47516240_0 .net "eq", 0 0, L_0000022b475155c0;  1 drivers
+v0000022b47515660_0 .var "expected", 2 0;
+v0000022b47515f20_0 .net "gt", 0 0, L_0000022b47515840;  1 drivers
+v0000022b47515de0_0 .net "lt", 0 0, L_0000022b47515520;  1 drivers
+v0000022b47515480_0 .var/i "vector", 31 0;
+S_0000022b474d7b30 .scope module, "dut" "compare_2_number_8bits" 3 9, 4 1 0, S_0000022b474d79a0;
+ .timescale 0 0;
+    .port_info 0 /INPUT 8 "a";
+    .port_info 1 /INPUT 8 "b";
+    .port_info 2 /OUTPUT 1 "lt";
+    .port_info 3 /OUTPUT 1 "eq";
+    .port_info 4 /OUTPUT 1 "gt";
+v0000022b47516060_0 .net "a", 7 0, v0000022b47515d40_0;  1 drivers
+v0000022b47515fc0_0 .net "b", 7 0, v0000022b475153e0_0;  1 drivers
+v0000022b47515b60_0 .net "eq", 0 0, L_0000022b475155c0;  alias, 1 drivers
+v0000022b475157a0_0 .net "gt", 0 0, L_0000022b47515840;  alias, 1 drivers
+v0000022b47515e80_0 .net "lt", 0 0, L_0000022b47515520;  alias, 1 drivers
+L_0000022b47515520 .cmp/gt 8, v0000022b475153e0_0, v0000022b47515d40_0;
+L_0000022b475155c0 .cmp/eq 8, v0000022b47515d40_0, v0000022b475153e0_0;
+L_0000022b47515840 .cmp/gt 8, v0000022b47515d40_0, v0000022b475153e0_0;
+    .scope S_0000022b474d79a0;
+T_0 ;
+    %vpi_call/w 3 14 "$dumpfile", "build/compare_2_number_8bits.vcd" {0 0 0};
+    %vpi_call/w 3 15 "$dumpvars", 32'sb00000000000000000000000000000000, S_0000022b474d79a0 {0 0 0};
+    %pushi/vec4 12, 0, 8;
+    %store/vec4 v0000022b47515d40_0, 0, 8;
+    %pushi/vec4 20, 0, 8;
+    %store/vec4 v0000022b475153e0_0, 0, 8;
+    %delay 10000, 0;
+    %load/vec4 v0000022b47515de0_0;
+    %load/vec4 v0000022b47516240_0;
+    %concat/vec4; draw_concat_vec4
+    %load/vec4 v0000022b47515f20_0;
+    %concat/vec4; draw_concat_vec4
+    %cmpi/ne 4, 0, 3;
+    %jmp/0xz  T_0.0, 6;
+    %vpi_call/w 3 20 "$fatal", 32'sb00000000000000000000000000000001, "FAIL: compare example 1" {0 0 0};
+T_0.0 ;
+    %vpi_call/w 3 21 "$display", "EXAMPLE 1: a=%0d (%b), b=%0d (%b) -> lt=%b eq=%b gt=%b (a < b)", v0000022b47515d40_0, v0000022b47515d40_0, v0000022b475153e0_0, v0000022b475153e0_0, v0000022b47515de0_0, v0000022b47516240_0, v0000022b47515f20_0 {0 0 0};
+    %pushi/vec4 20, 0, 8;
+    %store/vec4 v0000022b47515d40_0, 0, 8;
+    %pushi/vec4 20, 0, 8;
+    %store/vec4 v0000022b475153e0_0, 0, 8;
+    %delay 10000, 0;
+    %load/vec4 v0000022b47515de0_0;
+    %load/vec4 v0000022b47516240_0;
+    %concat/vec4; draw_concat_vec4
+    %load/vec4 v0000022b47515f20_0;
+    %concat/vec4; draw_concat_vec4
+    %cmpi/ne 2, 0, 3;
+    %jmp/0xz  T_0.2, 6;
+    %vpi_call/w 3 26 "$fatal", 32'sb00000000000000000000000000000001, "FAIL: compare example 2" {0 0 0};
+T_0.2 ;
+    %vpi_call/w 3 27 "$display", "EXAMPLE 2: a=%0d (%b), b=%0d (%b) -> lt=%b eq=%b gt=%b (a == b)", v0000022b47515d40_0, v0000022b47515d40_0, v0000022b475153e0_0, v0000022b475153e0_0, v0000022b47515de0_0, v0000022b47516240_0, v0000022b47515f20_0 {0 0 0};
+    %pushi/vec4 0, 0, 32;
+    %store/vec4 v0000022b47515480_0, 0, 32;
+T_0.4 ; Top of for-loop
+    %load/vec4 v0000022b47515480_0;
+    %cmpi/s 65536, 0, 32;
+	  %jmp/0xz T_0.5, 5;
+    %load/vec4 v0000022b47515480_0;
+    %parti/s 16, 0, 2;
+    %split/vec4 8;
+    %store/vec4 v0000022b475153e0_0, 0, 8;
+    %store/vec4 v0000022b47515d40_0, 0, 8;
+    %load/vec4 v0000022b47515d40_0;
+    %pad/u 32;
+    %cast2;
+    %load/vec4 v0000022b475153e0_0;
+    %pad/u 32;
+    %cast2;
+    %sub;
+    %cmpi/s 0, 0, 32;
+    %jmp/0xz  T_0.7, 5;
+    %pushi/vec4 4, 0, 3;
+    %store/vec4 v0000022b47515660_0, 0, 3;
+    %jmp T_0.8;
+T_0.7 ;
+    %load/vec4 v0000022b47515d40_0;
+    %pad/u 32;
+    %cast2;
+    %load/vec4 v0000022b475153e0_0;
+    %pad/u 32;
+    %cast2;
+    %sub;
+    %cmpi/e 0, 0, 32;
+    %jmp/0xz  T_0.9, 4;
+    %pushi/vec4 2, 0, 3;
+    %store/vec4 v0000022b47515660_0, 0, 3;
+    %jmp T_0.10;
+T_0.9 ;
+    %pushi/vec4 1, 0, 3;
+    %store/vec4 v0000022b47515660_0, 0, 3;
+T_0.10 ;
+T_0.8 ;
+    %delay 1000, 0;
+    %load/vec4 v0000022b47515de0_0;
+    %load/vec4 v0000022b47516240_0;
+    %concat/vec4; draw_concat_vec4
+    %load/vec4 v0000022b47515f20_0;
+    %concat/vec4; draw_concat_vec4
+    %load/vec4 v0000022b47515660_0;
+    %cmp/ne;
+    %jmp/0xz  T_0.11, 6;
+    %load/vec4 v0000022b47515de0_0;
+    %load/vec4 v0000022b47516240_0;
+    %concat/vec4; draw_concat_vec4
+    %load/vec4 v0000022b47515f20_0;
+    %concat/vec4; draw_concat_vec4
+    %vpi_call/w 3 37 "$fatal", 32'sb00000000000000000000000000000001, "FAIL: a=%0d b=%0d lt/eq/gt=%b expected=%b", v0000022b47515d40_0, v0000022b475153e0_0, S<0,vec4,u3>, v0000022b47515660_0 {1 0 0};
+T_0.11 ;
+T_0.6 ; for-loop step statement
+    %load/vec4 v0000022b47515480_0;
+    %addi 1, 0, 32;
+    %store/vec4 v0000022b47515480_0, 0, 32;
+    %jmp T_0.4;
+T_0.5 ; for-loop exit label
+    %vpi_call/w 3 41 "$display", "PASS: all 65536 input combinations produced the expected output." {0 0 0};
+    %vpi_call/w 3 42 "$finish" {0 0 0};
+    %end;
+    .thread T_0;
+# The file index is used to find the file name in the following table.
+:file_names 5;
+    "N/A";
+    "<interactive>";
+    "-";
+    "tb_compare_2_number_8bits.sv";
+    "compare_2_number_8bits.sv";
