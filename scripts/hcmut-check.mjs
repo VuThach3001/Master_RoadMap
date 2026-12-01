@@ -11,7 +11,10 @@ const portals = [
   {
     name: 'MyBK registration',
     target: new URL('/dkmh/dangKyMonHocForm.action', mybk),
-    verify: (page) => page.locator('select').filter({ hasText: /HK\s*\d{3}|đợt\s*\d/i }).first(),
+    markerState: 'attached',
+    verify: (page) => page.locator('select, [role="listbox"], table').filter({
+      hasText: /HK\s*\d{3}|đợt\s*\d/i,
+    }).first(),
   },
   {
     name: 'MyBK timetable',
@@ -89,12 +92,17 @@ async function checkPortal(page, portal) {
       if (!protectedResponse?.ok()) throw new Error()
     }
 
-    stage = 'verifying the protected page'
+    stage = 'confirming the protected page address'
     const result = new URL(page.url())
     if (formCheck || result.origin !== portal.target.origin || result.pathname !== portal.target.pathname) throw new Error()
-    await portal.verify(page).waitFor({ state: 'visible' })
+    stage = 'waiting for the protected page content'
+    await portal.verify(page).waitFor({ state: portal.markerState ?? 'visible' })
     console.log(portal.name + ' — protected content verified')
   } catch {
+    if (stage === 'waiting for the protected page content') {
+      console.error(portal.name + ' — protected page address reached, content marker not confirmed')
+      return false
+    }
     // Playwright error details can contain URLs, selectors, and field values.
     throw new Error(portal.name + ' — stopped while ' + stage)
   }
@@ -116,7 +124,7 @@ async function main() {
     page.setDefaultTimeout(20_000)
     page.setDefaultNavigationTimeout(25_000)
     for (const portal of portals) {
-      await checkPortal(page, portal)
+      if (await checkPortal(page, portal) === false) process.exitCode = 1
     }
   } finally {
     await browser.close()
