@@ -1,10 +1,15 @@
 name: HCMUT sign-in check
+run-name: ${{ inputs.report_request_id || 'HCMUT sign-in check' }}
 
 on:
   workflow_dispatch:
     inputs:
       report_public_key:
         description: Optional public key for encrypted academic data
+        required: false
+        type: string
+      report_request_id:
+        description: Optional request ID for retrieving the encrypted report
         required: false
         type: string
 

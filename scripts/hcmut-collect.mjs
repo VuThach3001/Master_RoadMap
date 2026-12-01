@@ -6,7 +6,7 @@ export async function collectRegistration(page, marker) {
         const fields = item.cells?.length ? [...item.cells] : [item]
         return fields.map((field) => field.textContent.replace(/\s+/g, ' ').trim())
       })
-      .filter((fields) => round.test(fields.join(' ')))
+      .filter((fields) => round.test(fields.join(' ')) || (fields.length >= 4 && /^\d+$/.test(fields[0])))
   })
   return { status: rounds.length ? 'ok' : 'unavailable', rounds }
 }
@@ -33,6 +33,10 @@ export async function collectTimetable(page, headerTable) {
       })
       if (term) await semesterSelect.selectOption(term)
     }
+  }
+  if (!(await page.evaluate(visibleTimetableRows)).length) {
+    const show = page.getByRole('button', { name: /^(xem(?: thời khóa biểu| tkb)?|tra cứu)$/i }).filter({ visible: true })
+    if (await show.count() === 1 && await show.isEnabled()) await show.click()
   }
   const rows = []
   const seen = new Set()
@@ -89,20 +93,28 @@ function moodleActivityLink(href, origin) {
 }
 
 async function collectActivityDetails(page, link) {
+  const requested = new URL(link)
   const response = await page.goto(link, { waitUntil: 'domcontentloaded' }).catch(() => null)
   const current = new URL(page.url())
-  if (!response?.ok() || current.origin !== new URL(link).origin || current.pathname !== new URL(link).pathname) {
+  if (!response?.ok() || current.origin !== requested.origin || current.pathname !== requested.pathname ||
+      current.searchParams.get('id') !== requested.searchParams.get('id')) {
     return { status: 'unavailable' }
   }
-  const fields = await page.locator('#region-main tr').evaluateAll((rows) => {
-    const wanted = /^(due date|submission status|ngày đến hạn|hạn chót|hạn nộp|trạng thái nộp bài|ngày nộp)/i
-    return Object.fromEntries(rows.flatMap((row) => {
-      const [label, value] = [...row.cells].map((cell) => cell.innerText.trim())
-      return label && value && wanted.test(label) ? [[label, value]] : []
+  return page.evaluate(() => {
+    const wanted = /^(due(?: date)?|submission status|ngày đến hạn|hạn chót|hạn cuối|hạn nộp|thời hạn|trạng thái (?:nộp bài|bài nộp)|tình trạng nộp bài|ngày nộp|phải nộp|đến hạn)\b/iu
+    const entries = [...document.querySelectorAll('#region-main tr, .submissionstatustable tr')].map((row) =>
+      [...row.cells].map((cell) => cell.innerText.trim()))
+    for (const element of document.querySelectorAll('.activity-dates > div, [data-region="activity-dates"] > div')) {
+      const label = element.querySelector('strong, b, .font-weight-bold')?.innerText.trim()
+      const value = label ? element.innerText.trim().slice(label.length).replace(/^:\s*/, '').trim() : ''
+      entries.push([label, value])
+    }
+    const fields = Object.fromEntries(entries.flatMap(([label, value]) => {
+      return label && value && wanted.test(label.replace(/:$/, '') + ' ') ? [[label.replace(/:$/, ''), value]] : []
     }))
+    const title = document.querySelector('#page-header h1, main h1, h1')?.textContent.trim() ?? ''
+    return { status: Object.keys(fields).length ? 'ok' : 'calendar-only', title, fields }
   })
-  const title = await page.locator('h1').first().textContent().catch(() => '')
-  return { status: Object.keys(fields).length ? 'ok' : 'calendar-only', title: title.trim(), fields }
 }
 
 export async function collectLms(page, courseMarker) {
