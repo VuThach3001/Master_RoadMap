@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       report_public_key:
-        description: Optional public key for an encrypted monitor sample
+        description: Optional public key for encrypted academic data
         required: false
         type: string
 
@@ -30,7 +30,7 @@ jobs:
       - name: Install browser tools
         run: |
           mkdir -p "$RUNNER_TEMP/hcmut-check"
-          cp scripts/hcmut-check.mjs "$RUNNER_TEMP/hcmut-check/"
+          cp scripts/hcmut-check.mjs scripts/hcmut-collect.mjs "$RUNNER_TEMP/hcmut-check/"
           cd "$RUNNER_TEMP/hcmut-check"
           npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.65.1
           node node_modules/playwright/cli.js install --with-deps chromium
@@ -41,7 +41,7 @@ jobs:
           HCMUT_REPORT_PUBLIC_KEY: ${{ inputs.report_public_key }}
           HCMUT_REPORT_PATH: ${{ runner.temp }}/hcmut-monitor-sample.enc.json
         run: node "$RUNNER_TEMP/hcmut-check/hcmut-check.mjs"
-      - name: Upload encrypted sample
+      - name: Upload encrypted academic data
         if: inputs.report_public_key != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

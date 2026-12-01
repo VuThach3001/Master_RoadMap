@@ -1,6 +1,7 @@
 import { chromium } from 'playwright'
 import { createCipheriv, createPublicKey, publicEncrypt, randomBytes } from 'node:crypto'
 import { writeFile } from 'node:fs/promises'
+import { collectLms, collectRegistration, collectTimetable } from './hcmut-collect.mjs'
 
 const mybk = 'https://mybk.hcmut.edu.vn'
 const lms = 'https://lms.hcmut.edu.vn'
@@ -18,13 +19,7 @@ const portals = [
     verify: (page) => page.locator('select, [role="listbox"], table').filter({
       hasText: /HK\s*\d{3}|đợt\s*\d/i,
     }).first(),
-    sample: (page, marker) => marker.evaluate((element) => {
-      const round = /HK\s*\d{3}|đợt\s*\d/i
-      return [...element.querySelectorAll('option, [role="option"], tr')]
-        .map((item) => item.textContent.replace(/\s+/g, ' ').trim())
-        .filter((label) => round.test(label))
-        .slice(0, 3)
-    }),
+    collect: collectRegistration,
   },
   {
     name: 'MyBK timetable',
@@ -32,7 +27,7 @@ const portals = [
     entry: '/app/login',
     loginLink: 'a[href$="/app/login?type=cas"]',
     verify: (page) => page.getByRole('table').filter({ hasText: /mã môn|môn học|học phần/i }).first(),
-    sample: sampleTimetable,
+    collect: collectTimetable,
   },
   {
     name: 'BK-LMS courses',
@@ -40,43 +35,9 @@ const portals = [
     entry: '/login/index.php',
     loginLink: 'a[href$="/login/index.php?authCAS=CAS"]',
     verify: (page) => page.locator('main a[href*="/course/view.php?id="], #region-main a[href*="/course/view.php?id="]').first(),
-    sample: sampleLms,
+    collect: collectLms,
   },
 ]
-
-async function sampleTimetable(page, headingTable) {
-  const headers = await headingTable.locator('th').allTextContents()
-  const classRows = page.locator('table tr:visible').filter({
-    has: page.locator('td').filter({ hasText: /^\s*[A-Z]{2,4}\s*\d{3,5}\s*$/ }),
-  })
-  await classRows.first().waitFor({ state: 'visible' })
-  const rows = await classRows.evaluateAll((elements) => elements.slice(0, 3).map((row) =>
-    [...row.cells].map((cell) => cell.innerText.replace(/\s+/g, ' ').trim())))
-  return { headers, rows }
-}
-
-async function sampleLms(page, course) {
-  const courseSample = await course.evaluate((link) => ({
-    title: link.innerText.trim(),
-    link: link.href,
-  }))
-  const calendarUrl = new URL('/calendar/view.php?view=upcoming', lms)
-  const response = await page.goto(calendarUrl.href, { waitUntil: 'domcontentloaded' }).catch(() => null)
-  const current = new URL(page.url())
-  if (!response?.ok() || current.origin !== lms || current.pathname !== calendarUrl.pathname) {
-    return { course: courseSample, calendar: 'unavailable' }
-  }
-  const events = await page.locator('#region-main a[href*="/mod/assign/view.php"], #region-main a[href*="/mod/quiz/view.php"]')
-    .evaluateAll((links) => links.slice(0, 3).map((link) => {
-      const detailPage = new URL(link.href)
-      detailPage.search = new URLSearchParams({ id: detailPage.searchParams.get('id') })
-      return {
-        link: detailPage.href,
-        eventText: link.closest('.event, article, .card')?.innerText.trim().slice(0, 500) ?? '',
-      }
-    }))
-  return { course: courseSample, events }
-}
 
 async function writeEncryptedSample(samples) {
   const recipient = createPublicKey({ key: Buffer.from(reportPublicKey, 'base64'), format: 'der', type: 'spki' })
@@ -84,7 +45,7 @@ async function writeEncryptedSample(samples) {
   const contentKey = randomBytes(32)
   const iv = randomBytes(12)
   const cipher = createCipheriv('aes-256-gcm', contentKey, iv)
-  const payload = JSON.stringify({ checkedAt: new Date().toISOString(), samples })
+  const payload = JSON.stringify({ formatVersion: 1, checkedAt: new Date().toISOString(), samples })
   const ciphertext = Buffer.concat([cipher.update(payload, 'utf8'), cipher.final()])
   const wrappedKey = publicEncrypt({ key: recipient, oaepHash: 'sha256' }, contentKey)
   const envelope = Object.fromEntries(Object.entries({
@@ -161,17 +122,17 @@ async function checkPortal(page, portal) {
     await marker.waitFor({ state: portal.markerState ?? 'visible' })
     console.log(portal.name + ' — protected content verified')
     if (reportPublicKey) {
-      stage = 'reading the requested sample'
-      return { source: portal.name, url: portal.target.href, data: await portal.sample(page, marker) }
+      stage = 'collecting portal data'
+      return { source: portal.name, url: portal.target.href, data: await portal.collect(page, marker) }
     }
   } catch {
     if (stage === 'waiting for the protected page content') {
       console.error(portal.name + ' — protected page address reached, content marker not confirmed')
       return false
     }
-    if (stage === 'reading the requested sample') {
-      console.error(portal.name + ' — sample unavailable')
-      return { source: portal.name, url: portal.target.href, status: 'sample unavailable' }
+    if (stage === 'collecting portal data') {
+      console.error(portal.name + ' — data unavailable')
+      return { source: portal.name, url: portal.target.href, status: 'unavailable' }
     }
     // Playwright error details can contain URLs, selectors, and field values.
     throw new Error(portal.name + ' — stopped while ' + stage)
@@ -189,7 +150,7 @@ async function main() {
     executablePath: process.env.HCMUT_PROBE_BROWSER,
   } : {})
   try {
-    const context = await browser.newContext()
+    const context = await browser.newContext({ timezoneId: 'Asia/Ho_Chi_Minh' })
     const page = await context.newPage()
     page.setDefaultTimeout(20_000)
     page.setDefaultNavigationTimeout(25_000)
