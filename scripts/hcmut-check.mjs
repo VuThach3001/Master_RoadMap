@@ -32,10 +32,7 @@ const portals = [
     entry: '/app/login',
     loginLink: 'a[href$="/app/login?type=cas"]',
     verify: (page) => page.getByRole('table').filter({ hasText: /mã môn|môn học|học phần/i }).first(),
-    sample: (page, marker) => marker.evaluate((element) => [...element.rows]
-      .filter((row) => row.getClientRects().length)
-      .slice(0, 3)
-      .map((row) => [...row.cells].map((cell) => cell.innerText.replace(/\s+/g, ' ').trim()))),
+    sample: sampleTimetable,
   },
   {
     name: 'BK-LMS courses',
@@ -46,6 +43,17 @@ const portals = [
     sample: sampleLms,
   },
 ]
+
+async function sampleTimetable(page, headingTable) {
+  const headers = await headingTable.locator('th').allTextContents()
+  const classRows = page.locator('table tr:visible').filter({
+    has: page.locator('td').filter({ hasText: /^\s*[A-Z]{2,4}\s*\d{3,5}\s*$/ }),
+  })
+  await classRows.first().waitFor({ state: 'visible' })
+  const rows = await classRows.evaluateAll((elements) => elements.slice(0, 3).map((row) =>
+    [...row.cells].map((cell) => cell.innerText.replace(/\s+/g, ' ').trim())))
+  return { headers, rows }
+}
 
 async function sampleLms(page, course) {
   const courseSample = await course.evaluate((link) => ({
@@ -59,11 +67,14 @@ async function sampleLms(page, course) {
     return { course: courseSample, calendar: 'unavailable' }
   }
   const events = await page.locator('#region-main a[href*="/mod/assign/view.php"], #region-main a[href*="/mod/quiz/view.php"]')
-    .evaluateAll((links) => [...new Set(links)].slice(0, 3).map((link) => ({
-      title: link.innerText.trim(),
-      link: link.href,
-      eventText: link.closest('.event, article, .card')?.innerText.trim().slice(0, 500) ?? '',
-    })))
+    .evaluateAll((links) => links.slice(0, 3).map((link) => {
+      const detailPage = new URL(link.href)
+      detailPage.search = new URLSearchParams({ id: detailPage.searchParams.get('id') })
+      return {
+        link: detailPage.href,
+        eventText: link.closest('.event, article, .card')?.innerText.trim().slice(0, 500) ?? '',
+      }
+    }))
   return { course: courseSample, events }
 }
 
