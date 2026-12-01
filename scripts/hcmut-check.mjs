@@ -1,4 +1,6 @@
 import { chromium } from 'playwright'
+import { createCipheriv, createPublicKey, publicEncrypt, randomBytes } from 'node:crypto'
+import { writeFile } from 'node:fs/promises'
 
 const mybk = 'https://mybk.hcmut.edu.vn'
 const lms = 'https://lms.hcmut.edu.vn'
@@ -6,6 +8,7 @@ const cas = 'https://sso.hcmut.edu.vn'
 const username = process.env.HCMUT_USERNAME
 const password = process.env.HCMUT_PASSWORD
 const formCheck = process.argv.includes('--form-check')
+const reportPublicKey = process.env.HCMUT_REPORT_PUBLIC_KEY
 
 const portals = [
   {
@@ -15,6 +18,13 @@ const portals = [
     verify: (page) => page.locator('select, [role="listbox"], table').filter({
       hasText: /HK\s*\d{3}|đợt\s*\d/i,
     }).first(),
+    sample: (page, marker) => marker.evaluate((element) => {
+      const round = /HK\s*\d{3}|đợt\s*\d/i
+      return [...element.querySelectorAll('option, [role="option"], tr')]
+        .map((item) => item.textContent.replace(/\s+/g, ' ').trim())
+        .filter((label) => round.test(label))
+        .slice(0, 3)
+    }),
   },
   {
     name: 'MyBK timetable',
@@ -22,6 +32,10 @@ const portals = [
     entry: '/app/login',
     loginLink: 'a[href$="/app/login?type=cas"]',
     verify: (page) => page.getByRole('table').filter({ hasText: /mã môn|môn học|học phần/i }).first(),
+    sample: (page, marker) => marker.evaluate((element) => [...element.rows]
+      .filter((row) => row.getClientRects().length)
+      .slice(0, 3)
+      .map((row) => [...row.cells].map((cell) => cell.innerText.replace(/\s+/g, ' ').trim()))),
   },
   {
     name: 'BK-LMS courses',
@@ -29,8 +43,44 @@ const portals = [
     entry: '/login/index.php',
     loginLink: 'a[href$="/login/index.php?authCAS=CAS"]',
     verify: (page) => page.locator('main a[href*="/course/view.php?id="], #region-main a[href*="/course/view.php?id="]').first(),
+    sample: sampleLms,
   },
 ]
+
+async function sampleLms(page, course) {
+  const courseSample = await course.evaluate((link) => ({
+    title: link.innerText.trim(),
+    link: link.href,
+  }))
+  const calendarUrl = new URL('/calendar/view.php?view=upcoming', lms)
+  const response = await page.goto(calendarUrl.href, { waitUntil: 'domcontentloaded' }).catch(() => null)
+  const current = new URL(page.url())
+  if (!response?.ok() || current.origin !== lms || current.pathname !== calendarUrl.pathname) {
+    return { course: courseSample, calendar: 'unavailable' }
+  }
+  const events = await page.locator('#region-main a[href*="/mod/assign/view.php"], #region-main a[href*="/mod/quiz/view.php"]')
+    .evaluateAll((links) => [...new Set(links)].slice(0, 3).map((link) => ({
+      title: link.innerText.trim(),
+      link: link.href,
+      eventText: link.closest('.event, article, .card')?.innerText.trim().slice(0, 500) ?? '',
+    })))
+  return { course: courseSample, events }
+}
+
+async function writeEncryptedSample(samples) {
+  const recipient = createPublicKey({ key: Buffer.from(reportPublicKey, 'base64'), format: 'der', type: 'spki' })
+  if (recipient.asymmetricKeyType !== 'rsa' || recipient.asymmetricKeyDetails.modulusLength < 3072) throw new Error()
+  const contentKey = randomBytes(32)
+  const iv = randomBytes(12)
+  const cipher = createCipheriv('aes-256-gcm', contentKey, iv)
+  const payload = JSON.stringify({ checkedAt: new Date().toISOString(), samples })
+  const ciphertext = Buffer.concat([cipher.update(payload, 'utf8'), cipher.final()])
+  const wrappedKey = publicEncrypt({ key: recipient, oaepHash: 'sha256' }, contentKey)
+  const envelope = Object.fromEntries(Object.entries({
+    wrappedKey, iv, tag: cipher.getAuthTag(), ciphertext,
+  }).map(([name, value]) => [name, value.toString('base64')]))
+  await writeFile(process.env.HCMUT_REPORT_PATH, JSON.stringify(envelope), { flag: 'wx' })
+}
 
 function isCas(url) {
   return [cas, mybk].includes(url.origin) && /^\/cas\/login(?:;jsessionid=[^/]+)?$/.test(url.pathname)
@@ -96,12 +146,21 @@ async function checkPortal(page, portal) {
     const result = new URL(page.url())
     if (formCheck || result.origin !== portal.target.origin || result.pathname !== portal.target.pathname) throw new Error()
     stage = 'waiting for the protected page content'
-    await portal.verify(page).waitFor({ state: portal.markerState ?? 'visible' })
+    const marker = portal.verify(page)
+    await marker.waitFor({ state: portal.markerState ?? 'visible' })
     console.log(portal.name + ' — protected content verified')
+    if (reportPublicKey) {
+      stage = 'reading the requested sample'
+      return { source: portal.name, url: portal.target.href, data: await portal.sample(page, marker) }
+    }
   } catch {
     if (stage === 'waiting for the protected page content') {
       console.error(portal.name + ' — protected page address reached, content marker not confirmed')
       return false
+    }
+    if (stage === 'reading the requested sample') {
+      console.error(portal.name + ' — sample unavailable')
+      return { source: portal.name, url: portal.target.href, status: 'sample unavailable' }
     }
     // Playwright error details can contain URLs, selectors, and field values.
     throw new Error(portal.name + ' — stopped while ' + stage)
@@ -123,9 +182,13 @@ async function main() {
     const page = await context.newPage()
     page.setDefaultTimeout(20_000)
     page.setDefaultNavigationTimeout(25_000)
+    const samples = []
     for (const portal of portals) {
-      if (await checkPortal(page, portal) === false) process.exitCode = 1
+      const sample = await checkPortal(page, portal)
+      if (sample === false) process.exitCode = 1
+      if (sample) samples.push(sample)
     }
+    if (reportPublicKey && samples.length && !process.exitCode) await writeEncryptedSample(samples)
   } finally {
     await browser.close()
   }

@@ -2,6 +2,11 @@ name: HCMUT sign-in check
 
 on:
   workflow_dispatch:
+    inputs:
+      report_public_key:
+        description: Optional public key for an encrypted monitor sample
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -33,4 +38,14 @@ jobs:
         env:
           HCMUT_USERNAME: ${{ secrets.HCMUT_USERNAME }}
           HCMUT_PASSWORD: ${{ secrets.HCMUT_PASSWORD }}
+          HCMUT_REPORT_PUBLIC_KEY: ${{ inputs.report_public_key }}
+          HCMUT_REPORT_PATH: ${{ runner.temp }}/hcmut-monitor-sample.enc.json
         run: node "$RUNNER_TEMP/hcmut-check/hcmut-check.mjs"
+      - name: Upload encrypted sample
+        if: inputs.report_public_key != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: hcmut-encrypted-sample
+          path: ${{ runner.temp }}/hcmut-monitor-sample.enc.json
+          if-no-files-found: error
+          retention-days: 1
