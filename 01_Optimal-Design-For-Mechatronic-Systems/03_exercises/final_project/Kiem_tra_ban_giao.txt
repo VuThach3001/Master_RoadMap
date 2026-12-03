@@ -1,0 +1,27 @@
+﻿KIỂM TRA BÀN GIAO FINAL PROJECT
+Nguyễn Bá Vũ Thạch - 2670014 - ME5321
+
+BÁO CÁO
+- PDF 39 trang tổng; 30 trang nội dung sáu chương, đánh số 1–30.
+- A4; lề trái/phải 2,5 cm, trên/dưới 2 cm theo mẫu Word đã chọn.
+- Times New Roman 13; giãn dòng 1,3; đầu dòng 0,8 cm.
+- 12 công thức Word chỉnh sửa được; mục lục và tham chiếu trang đã cập nhật.
+- 10 tài liệu tham khảo, gồm 6 bài tạp chí từ 2015.
+- Đã kiểm tra hiển thị toàn bộ các trang, bảng, hình và công thức.
+
+MÔ PHỎNG
+- Notebook đã chạy toàn bộ trong kernel cục bộ mới, không có đầu ra lỗi.
+- 14/14 kiểm tra tự động đạt; 3 thiết kế cuối hợp lệ ở hai bước thời gian.
+- Kết quả giữ nguồn AI/lưới rõ ràng, không tuyên bố tối ưu toàn cục.
+- Hai script tao_hinh_du_doan.py và tao_hinh_dap_ung.py tạo hình rút gọn từ cùng dữ liệu.
+
+THUYẾT TRÌNH
+- 12 slide; 10 phút phần nói; có ghi chú và 10 câu hỏi đáp.
+- PPTX có chữ, bảng, sơ đồ và biểu đồ chỉnh sửa được.
+- Đã mở PowerPoint để xuất PDF và kiểm tra đủ 12 trang.
+
+VIỆC HỌC VIÊN CÒN LÀM
+- Đọc và kiểm tra bản cuối; cập nhật thông tin hoặc khai báo AI theo thực tế.
+- Tải notebook lên Colab, Run all, cấp quyền xem, kiểm tra truy cập.
+- Bổ sung liên kết Colab thật vào phụ lục/ô nộp theo yêu cầu giảng viên, xuất lại PDF nếu sửa Word.
+- Tự nộp bài. Bộ file không thực hiện gửi hay nộp thay học viên.

@@ -1,0 +1,4 @@
+constraint,count
+Voltage > 24 V,233
+Current > 12 A,166
+Tail error > 2%,251

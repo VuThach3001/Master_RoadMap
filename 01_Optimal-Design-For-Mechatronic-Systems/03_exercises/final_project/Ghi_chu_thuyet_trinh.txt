@@ -1,0 +1,108 @@
+GHI CHÚ THUYẾT TRÌNH
+Nguyễn Bá Vũ Thạch - 2670014 - ME5321
+Ngày 03/12/2026
+
+Thời lượng phần trình bày: 600 giây (10 phút), chưa gồm hỏi đáp.
+
+SLIDE 1 - Tối ưu PI cho động cơ DC bằng học máy
+Thời lượng 35 giây
+Kính chào thầy cô. Em trình bày cách chọn hai hệ số PI bằng mô phỏng và mô hình học máy. Câu hỏi chính là mức đánh đổi giữa chất lượng bám tốc độ và nhiệt lượng hao phí. Kịch bản cân bằng giảm tổn hao đồng khoảng 5%, đồng thời chấp nhận IAE tăng khoảng 13%. Em sẽ chỉ rõ cơ sở lựa chọn và kiểm chứng.
+Nguồn: Kết quả mô phỏng: ket_qua_mo_phong/summary.json, baseline và final_recommendations, w=0.5. IAE0=0.5004989014 rad, IAE=0.5660971183 rad, loss0=440.9082678 J, loss=418.8238079 J.
+
+SLIDE 2 - Chọn PI là một bài toán đánh đổi
+Thời lượng 45 giây
+Nếu tăng tác động điều khiển, động cơ có thể bám nhanh hơn nhưng dòng điện và tổn hao đồng thay đổi. Vì vậy em không chọn một mục tiêu duy nhất. Em dùng cùng điều kiện đầu và cùng khoảng 5 giây cho mọi bộ PI để so sánh. Bộ thông số vật lý lấy từ ví dụ CTMS, còn các giới hạn là kịch bản thiết kế của project.
+Nguồn: CTMS, DC Motor Speed Modeling, 2007, https://users.encs.concordia.ca/~ymzhang/courses/MotorModeling_SpeedControl.pdf
+Notebook: CONFIG, baseline và physics_survey.
+
+SLIDE 3 - Hệ thống có phần điện, cơ và điều khiển
+Thời lượng 45 giây
+Sơ đồ thể hiện các thành phần đáp ứng yêu cầu cơ điện tử. PI biến sai số tốc độ thành điện áp yêu cầu. Mạch phần ứng tạo dòng điện, dòng tạo mô-men cho rotor. Tốc độ rotor vừa tạo sức phản điện động trong mạch điện, vừa quay về bộ PI qua cảm biến. Bộ truyền động hiện dùng mô hình lý tưởng nên thiết kế vượt giới hạn sẽ bị loại sau mô phỏng.
+Nguồn: CTMS, DC Motor Speed Modeling, physical setup and system equations.
+Notebook: simulate(), không sử dụng clip cho điện áp hoặc dòng.
+
+SLIDE 4 - Mô hình điện và cơ ghép với bộ PI
+Thời lượng 55 giây
+Hai phương trình lần lượt là cân bằng điện áp phần ứng và cân bằng mô-men rotor. Em bổ sung trạng thái tích phân z để mô phỏng PI. Để tránh chỉ tin vào đồ thị, em so sánh tốc độ xác lập khi cấp 1 V với công thức tính tay. Sau đó em kiểm tra hội tụ bước thời gian ở baseline và ba phương án cuối. Các giả định tuyến tính hóa giới hạn phạm vi kết luận.
+Nguồn: CTMS, DC Motor Speed Modeling, physical setup and state-space model.
+Notebook: open-loop check, baseline refinement, final refinement_checks.csv.
+
+SLIDE 5 - Hai biến thiết kế, hai mục tiêu và ba ràng buộc
+Thời lượng 55 giây
+Hệ số Kp và Ki có đơn vị rõ ràng. IAE tích lũy sai số tuyệt đối nên IAE thấp hơn biểu thị bám tốt hơn trên khoảng khảo sát. Eloss chỉ là nhiệt lượng hao phí trong điện trở phần ứng. Em chuẩn hóa hai đại lượng bằng min và max của những mẫu train hợp lệ, rồi giữ nguyên chuẩn hóa đó cho ba trọng số. Điện áp được tính theo nhu cầu, thiết kế vượt giới hạn bị loại, nên ràng buộc vẫn có tác dụng.
+Nguồn: Notebook: CONFIG, constraint_flags(), normalization_min/range.
+final normalization uses physically feasible training samples only.
+
+SLIDE 6 - 600 mẫu mô phỏng cho hai mô hình hồi quy
+Thời lượng 55 giây
+Mỗi mẫu gồm một bộ Kp, Ki và năm đại lượng đầu ra gồm hai mục tiêu cùng ba chỉ số kiểm tra ràng buộc. Em giữ cả mẫu hợp lệ và không hợp lệ để AI học phía vi phạm. Chia tập cố định tránh việc mỗi thuật toán được hưởng một tập dễ hơn. Validation chọn siêu tham số và chọn mô hình. Sau bước tìm kiếm AI, em luôn quay lại mô phỏng vật lý, rồi đối chiếu với lưới vật lý đã khảo sát.
+Nguồn: Notebook: dataset.csv splits 420/90/90, validation_search.csv, verified_candidates.csv.
+Candidate verification budget 20, then50, then100 only if previous budget has no feasible candidate.
+
+SLIDE 7 - SVR dự đoán hai mục tiêu chính xác hơn RF
+Thời lượng 55 giây
+Bảng trình bày MAE theo đúng đơn vị gốc và R² cho hai mục tiêu. SVR có MAE IAE khoảng 0,0096 rad, thấp hơn RF khoảng 0,0379 rad. Tổn hao đồng có MAE khoảng 1,05 J so với 4,46 J. Mô hình được chọn bằng validation trước khi xem test. Những con số này đánh giá dự đoán trong miền lấy mẫu, chưa khẳng định chính xác ngoài miền hoặc chính xác tuyệt đối gần biên ràng buộc.
+Nguồn: metrics.csv: Random Forest IAE MAE0.0379231517 R²0.938570908;lossMAE4.458836865 R²0.971177699. SVR IAE MAE0.009615595 R²0.990376625;lossMAE1.051424091 R²0.998244690.
+Biau and Scornet, TEST25,197–227,2016, https://doi.org/10.1007/s11749-016-0481-7.
+
+SLIDE 8 - 416 trong 961 bộ PI thỏa mọi ràng buộc
+Thời lượng 55 giây
+Bản đồ bên trái cho thấy miền hợp lệ không trùng toàn bộ miền thiết kế. Các số bị loại theo từng ràng buộc không được cộng trực tiếp vì một phương án có thể vi phạm nhiều giới hạn. Đồ thị bên phải cho thấy muốn giảm mạnh IAE thường phải tăng tổn hao. Đây là bằng chứng cụ thể cho yêu cầu mục tiêu đối nghịch và ràng buộc loại được phương án.
+Nguồn: physics_grid.csv, constraint_rejections.csv and summary.physics_survey. 961total,416feasible,545unique rejected;233voltage,166current,251tail.
+
+SLIDE 9 - Đối chiếu lưới vật lý phát hiện điểm AI bỏ sót
+Thời lượng 60 giây
+AI chỉ xếp hạng một tập ứng viên giới hạn, nên có thể bỏ sót thiết kế tốt hơn mà lưới vật lý đã biết. Tại w bằng 0,2 và 0,8, điểm tốt nhất trên lưới nhỏ hơn điểm từ các ứng viên AI. Em giữ các kết quả AI ban đầu để minh bạch và chọn lại trên hợp các điểm đã kiểm chứng. Tại w bằng 0,5, ứng viên AI tốt hơn lưới rất ít. Vì chỉ xét tập hữu hạn, em không gọi đây là tối ưu toàn cục.
+Nguồn: comparison.csv: 12rows baseline/ai_best/grid_best/final byweight. Scores use fixed feasible-training normalization.
+refinement_checks.csv: all3final designs feasible atdt0.002and0.001;maxrelative2.3247778669e-6;tailabsmax1.0547118734e-14rad/s.
+
+SLIDE 10 - Trọng số quyết định mức đánh đổi được chấp nhận
+Thời lượng 60 giây
+Ba trọng số minh họa ba ưu tiên. Nếu ưu tiên tổn hao, bộ PI phản ứng chậm và IAE tăng mạnh. Nếu ưu tiên bám, IAE giảm khoảng một nửa nhưng tổn hao tăng. Kịch bản w bằng 0,5 là lựa chọn cân bằng của bài trình bày, không phải một thiết kế cải thiện cả hai chỉ số. Mọi tỷ lệ ở đây so sánh với cùng baseline và cùng khoảng 5 giây.
+Nguồn: final_recommendations.csv and summary.json. Exactchangesw.2IAE+188.2253%loss−29.99293%;w.5IAE+13.10657%loss−5.00886%;w.8IAE−51.02838%loss+9.13250%.
+
+SLIDE 11 - Kết luận và giới hạn của mô phỏng
+Thời lượng 45 giây
+Project hoàn thành chu trình từ mô hình vật lý đến mô hình thay thế và kiểm chứng thiết kế. Phần cần thận trọng là tính đại diện cho hệ thật: mô hình chưa có tải thay đổi, nhiễu hoặc bão hòa. Nếu thêm các yếu tố đó, em cần mô phỏng và sinh dữ liệu lại. Em cũng chưa đo lợi ích thời gian của AI nên không kết luận AI nhanh hơn. Công cụ AI hỗ trợ lập trình được khai báo trong phụ lục.
+Nguồn: Notebook final checks14PASS. Assumptions in sections2and9.
+Keane and Voutchkov, JCDE7(1),44–55,2020, https://doi.org/10.1093/jcde/qwaa005.
+
+SLIDE 12 - Tài liệu tham khảo và trao đổi
+Thời lượng 35 giây
+Em sử dụng CTMS cho mô hình động cơ, bài của Biau và Scornet để hiểu Random Forest, và bài của Keane cùng Voutchkov cho quy trình dùng mô hình thay thế trong thiết kế. Các kết quả định lượng đều đến từ notebook có thể chạy lại. Em xin cảm ơn thầy cô và sẵn sàng trao đổi về mô hình, cách chia tập hoặc mức đánh đổi của bộ PI được chọn.
+Nguồn: [1] https://users.encs.concordia.ca/~ymzhang/courses/MotorModeling_SpeedControl.pdf
+[2] https://doi.org/10.1007/s11749-016-0481-7
+[3] https://doi.org/10.1093/jcde/qwaa005
+
+10 CÂU HỎI THƯỜNG GẶP
+
+1. Vì sao chỉ dùng PI?
+PI có hai biến thiết kế, đủ yêu cầu và dễ giải thích cho bài toán tốc độ. Trong phạm vi hiện tại em đặt Kd bằng 0 và chưa khảo sát lợi ích của đạo hàm.
+
+2. Vì sao w=0,5 không cải thiện cả hai chỉ số?
+Hàm S biểu diễn ưu tiên sau chuẩn hóa. Ở w=0,5, tổn hao giảm 5,01% nhưng IAE tăng 13,11%; tổng điểm vẫn giảm so với baseline.
+
+3. AI có thể bỏ sót thiết kế tốt hơn không?
+Có. Bộ lọc và xếp hạng dự đoán chỉ chọn một số ứng viên. So sánh lưới vật lý tìm ra điểm có S thấp hơn ở w=0,2 và 0,8.
+
+4. Vì sao cần lưới vật lý tham chiếu?
+Lưới nhỏ 31 × 31 kiểm tra miền hợp lệ, đánh đổi và mức bỏ sót của AI. Nó không chứng minh nghiệm tối ưu liên tục toàn cục.
+
+5. Làm sao tránh rò rỉ dữ liệu?
+Dùng cùng chỉ số chia 420/90/90, chuẩn hóa và huấn luyện chỉ trên train, chọn siêu tham số bằng validation, đánh giá cuối bằng test.
+
+6. Seed 42 có ý nghĩa gì?
+Seed cố định chuỗi ngẫu nhiên khi sinh dữ liệu, chia tập và RF. Cùng môi trường và cấu hình cho kết quả số có thể tái lập.
+
+7. Vì sao không dùng clip điện áp?
+Mô hình tính điện áp mà bộ PI yêu cầu, rồi loại thiết kế vượt 24 V. Nếu chặn trước, giới hạn điện áp luôn thỏa và không thể hiện tác dụng loại phương án.
+
+8. Eloss có phải toàn bộ năng lượng tiêu thụ?
+Không. Eloss là tích phânRi² và chỉ đo tổn hao đồng trên khoảng 5 s. Chưa bao gồm đầy đủ năng lượng cơ, tổn hao khác hoặc năng lượng trả về nguồn.
+
+9. Các kiểm tra bước thời gian cho thấy điều gì?
+Ba thiết kế đều hợp lệ tại 0,002 và 0,001 s. Bốn chỉ số đầu thay đổi tương đối tối đa 2,33 × 10⁻⁶, nên lựa chọn ít nhạy với bước thời gian đã thử.
+
+10. Có thể áp dụng ngay cho động cơ thật không?
+Cần hiệu chỉnh thông số, thêm tải, nhiễu, bão hòa và kiểm tra trên phần cứng. Kết luận hiện tại chỉ áp dụng cho kịch bản mô phỏng đã công bố.
+

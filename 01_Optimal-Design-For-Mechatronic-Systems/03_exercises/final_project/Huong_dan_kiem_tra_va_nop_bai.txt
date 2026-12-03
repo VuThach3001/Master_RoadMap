@@ -1,0 +1,59 @@
+﻿HƯỚNG DẪN KIỂM TRA VÀ NỘP FINAL PROJECT
+Nguyễn Bá Vũ Thạch - MSSV 2670014
+
+1. DÀNH 20-30 PHÚT RÀ BỘ BÀI
+
+5 phút: Mở báo cáo Word và PDF có tên 2670014_NguyenBaVuThach_FinalProject. Kiểm tra họ tên, MSSV, tên môn, tên đề tài và thông tin lớp. Nếu lớp còn trống và môn yêu cầu, điền đúng lớp; không tự đoán thông tin giảng viên. Bản báo cáo được xây dựng với 30 trang nội dung chính của sáu chương; bìa, tóm tắt, các danh mục, tài liệu tham khảo và phụ lục nằm ngoài số này. Bản PDF cuối có tổng cộng 39 trang; 30 trang nội dung chính được đánh số 1–30.
+
+10 phút: Đọc tóm tắt, phần kết quả Chương 5 và kết luận Chương 6. Nắm chắc bốn điểm:
+
+- Bài toán chọn Kp và Ki cho mô hình động cơ DC, không thiết kế một động cơ thương mại. AI dự đoán chỉ tiêu của mỗi bộ PI; mô hình vật lý quyết định thiết kế cuối có hợp lệ hay không.
+- Với trọng số cân bằng w = 0,5, chọn Kp = 22,75 V.s/rad, Ki = 16,93 V/rad. IAE = 0,566097 rad và tổn hao đồng = 418,823808 J trong 5 giây. So với bộ ban đầu Kp = 10, Ki = 20, tổn hao giảm khoảng 5,01% nhưng IAE tăng khoảng 13,11%; điểm tổng hợp giảm khoảng 7,29%. Không nói cả hai mục tiêu đều tốt hơn.
+- Giới hạn là điện áp đỉnh 24 V, dòng đỉnh 12 A và sai số tốc độ lớn nhất trong đoạn 4,5-5 giây không quá 0,02 rad/s. Thiết kế w = 0,5 có các giá trị vật lý tương ứng khoảng 22,897350 V; 9,863798 A; 0,019257 rad/s. Mô hình không chặn điện áp để làm mọi phương án tự đạt giới hạn.
+- SVR tốt hơn RF trên cùng tập test của bài này, nhưng sai số cục bộ vẫn có thể làm AI loại nhầm một thiết kế tốt. Ở w = 0,2, phương án cuối lấy từ lưới vật lý đã kiểm tra, không gán công của lưới cho AI. Trọng số 0,2 ưu tiên tổn hao; 0,8 ưu tiên bám tốc độ.
+
+5-10 phút: Mở slide, đọc Ghi_chu_thuyet_trinh.txt và xem các hình đáp ứng. Nắm rõ IAE là sai số bám tích lũy; tổn hao đồng là nhiệt lượng trên điện trở phần ứng, không phải toàn bộ năng lượng lấy từ nguồn. Toàn bộ số liệu là mô phỏng với giả định lý tưởng, không phải phép đo phần cứng. Bản notebook đã qua 14 kiểm tra tự động trong môi trường chạy cục bộ; điều đó chưa phải xác nhận đã chạy trên tài khoản Colab của bạn.
+
+2. TỰ ĐƯA NOTEBOOK LÊN COLAB VÀ LẤY LIÊN KẾT XEM
+
+Bước 1. Vào https://colab.research.google.com/ bằng tài khoản Google của bạn. Chọn File > Upload notebook và tải 2670014_NguyenBaVuThach_FinalProject.ipynb.
+
+Bước 2. Chọn File > Save a copy in Drive để lưu bản thuộc tài khoản của bạn. Giữ nguyên ô cấu hình trong lần chạy kiểm tra. CPU là đủ; không cần đổi sang GPU.
+
+Bước 3. Chọn Runtime > Run all. Chạy ô cài thư viện của notebook nếu được yêu cầu và chờ toàn bộ ô hoàn tất. Xác nhận không có ô lỗi và các kiểm tra cuối đều PASS. Nếu bị thiếu biến do chạy một ô lẻ, chạy lại từ đầu. Nếu Colab báo lỗi, giữ nguyên thông báo để xử lý trước khi nộp; không tự xóa kiểm tra hoặc nới ràng buộc.
+
+Bước 4. Kiểm tra bảng kết quả vẫn thể hiện bộ cân bằng 22,75/16,93 và các mục tiêu ở trên, với sai khác làm tròn nhỏ. Nếu kết quả thay đổi đáng kể do môi trường hoặc đã sửa cấu hình, cần đồng bộ lại báo cáo và hình trước khi nộp.
+
+Bước 5. Tải bản notebook sau khi chạy: File > Download > Download .ipynb. Tải ket_qua_mo_phong.zip từ bảng Files nếu muốn giữ kết quả của lần chạy Colab. Dữ liệu trong máy ảo Colab không tự trở thành các file trên máy tính của bạn.
+
+Bước 6. Nhấn Share, cấp quyền Viewer theo yêu cầu giảng viên hoặc chính sách tài khoản. Nếu dùng Anyone with the link, bảo đảm vai trò là Viewer; không cấp quyền sửa khi chỉ cần xem. Sao chép liên kết thật.
+
+Bước 7. Mở liên kết trong cửa sổ riêng tư/ẩn danh để kiểm tra quyền xem. Nếu tài khoản trường chỉ cho chia sẻ nội bộ, kiểm tra bằng đúng đối tượng được phép và cấp quyền trực tiếp cho tài khoản giảng viên. Không kết luận liên kết đã mở công khai chỉ vì nó mở được khi bạn đang đăng nhập.
+
+Bước 8. Bổ sung liên kết Colab thật vào Phụ lục A của báo cáo Word. Phụ lục hiện nhận diện tệp notebook cục bộ; không có một URL Colab giả để nộp thay liên kết của bạn. Giữ tên tệp notebook và thêm liên kết thật, không thay bằng địa chỉ trang chủ Colab.
+
+Bước 9. Sau khi thêm liên kết hoặc sửa thông tin, chọn toàn bộ nội dung trong Word và cập nhật fields/mục lục nếu Word hỏi. Xuất lại PDF từ chính bản Word đó. Mở PDF, kiểm tra mục lục, hình, số trang và liên kết vừa thêm. Tránh nộp một PDF cũ chưa chứa sửa đổi.
+
+3. BỘ TỆP ĐỂ NỘP
+
+- 2670014_NguyenBaVuThach_FinalProject.pdf: báo cáo hoàn chỉnh.
+- 2670014_NguyenBaVuThach_FinalProject.ipynb: notebook sau lần chạy đã kiểm tra.
+- Liên kết Colab có quyền xem: ghi trong phụ lục và ô nộp bài nếu hệ thống có ô riêng.
+- 2670014_NguyenBaVuThach_FinalProject.docx: bản có thể sửa, giữ để lưu hoặc nộp thêm nếu giảng viên yêu cầu.
+- 2670014_NguyenBaVuThach_Slides.pptx và .pdf: bài trình chiếu cho phần trình bày nếu môn yêu cầu.
+- Ghi_chu_thuyet_trinh.txt: ghi chú để ôn; không bắt buộc nộp trừ khi được yêu cầu.
+- ket_qua_mo_phong.zip: dữ liệu và hình bổ sung; giữ để đối chiếu, nộp thêm khi cần.
+
+4. KIỂM TRA CUỐI TRƯỚC KHI BẤM NỘP
+
+[ ] Họ tên, MSSV, thông tin lớp và tên đề tài đúng.
+[ ] PDF mở được, đủ sáu chương, hình và bảng không mất chữ hoặc bị cắt.
+[ ] Đã thêm liên kết Colab thật và kiểm tra quyền xem.
+[ ] Notebook trên Colab chạy từ đầu đến cuối không lỗi.
+[ ] PDF và notebook dùng cùng thông số và cùng bộ số liệu kết quả.
+[ ] Không mô tả tổn hao đồng là toàn bộ năng lượng, không nói mọi mục tiêu cùng cải thiện.
+[ ] Phụ lục khai báo đúng việc Codex hỗ trợ code, diễn đạt và chuẩn bị tài liệu; không nhận đã tự kiểm chứng khi bạn chưa làm.
+[ ] Đặt đúng tên tệp; chọn đúng bản trong thư mục final, tránh trộn với đề cương một trang cũ.
+[ ] Nộp vào đúng kênh và đúng hạn giảng viên thông báo; lưu biên nhận/xác nhận thành công.
+
+Tài liệu và dữ liệu đã được chuẩn bị, nhưng không có việc tự nộp bài, tự chia sẻ Colab hoặc xác nhận bạn đã kiểm tra thay bạn.
