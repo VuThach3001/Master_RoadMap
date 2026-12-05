@@ -1,0 +1,28 @@
+**Chưa đạt đủ toàn bộ yêu cầu để nộp.** Phần mô phỏng đã đáp ứng nội dung kỹ thuật của R1–R8. Mình đã chạy lại toàn bộ notebook bằng một kernel Jupyter mới trên máy: **10/10 ô code chạy thành công, 14/14 kiểm tra đạt**. Dữ liệu 600 mẫu, bảng đánh giá hai mô hình và ba thiết kế cuối đều khớp với bộ kết quả đã lưu. Các điểm còn thiếu chủ yếu nằm ở hồ sơ nộp và cách trình bày báo cáo. :codex-file-citation{path="D:/workspace/Master_RoadMap/01_Optimal-Design-For-Mechatronic-Systems/03_exercises/final_project/2670014_NguyenBaVuThach_FinalProject.ipynb" purpose="source"}
+
+### Những mục cần xử lý trước khi nộp
+
+| Mức độ | Tiêu chí trong đề | Kết quả kiểm tra |
+|---|---|---|
+| **Thiếu sản phẩm bắt buộc** | File `.ipynb` **và** liên kết Colab có quyền xem | Đã có `.ipynb` đúng mẫu tên. Phụ lục A chỉ ghi tên tệp, Phụ lục B ghi liên kết sẽ bổ sung sau. Cần thêm URL Colab thật và kiểm tra giảng viên mở được. Lần chạy mình xác minh là trên Jupyter cục bộ. |
+| **Sai định dạng** | Lề trái 3 cm, phải 2 cm, trên và dưới 2,5 cm | Cả ba phần của bản Word đều đang đặt **trái/phải 2,5 cm, trên/dưới 2 cm**. Khổ A4, phông thân bài Times New Roman 13 và giãn dòng 1,3 đã đúng. Sau khi sửa lề, cần xuất lại PDF và đếm lại số trang. |
+| **Thiếu trong phụ lục** | Liên kết notebook, đoạn code chính, bảng số liệu bổ sung | Phụ lục đã có bảng cấu hình và khai báo sử dụng Codex. Phần kết quả chỉ dẫn tên các CSV, chưa trích đoạn code chính. Có thể đưa hàm mô phỏng hoặc đoạn lọc ràng buộc cùng một bảng kết quả ngắn vào Phụ lục A. |
+| **Thiếu cách thể hiện R2 và Chương 4** | Bảng biến thiết kế và sơ đồ quy trình | Mục 3.5 đã ghi đúng miền và đơn vị của \(K_p,K_i\), nhưng chưa có **bảng biến thiết kế**. Bảng 4.1 đã mô tả đủ các bước, nhưng đề yêu cầu **sơ đồ quy trình**. Chương 1 cũng đã nêu đủ bốn mục tiêu, chỉ cần trình bày thành bốn gạch đầu dòng theo đề. |
+| **Thiếu dấu trên Hình 5.1** | Bản đồ không gian thiết kế thể hiện phương án bị loại, hợp lệ và điểm tối ưu | Bản đồ \(K_p\)–\(K_i\) hiện chỉ phân biệt điểm bị loại và hợp lệ. Nên đánh dấu ba thiết kế cuối theo trọng số, hoặc ít nhất đánh dấu phương án cân bằng **\(K_p=22,75;\ K_i=16,93\)** và ghi rõ \(w=0,5\). |
+| **Chưa xác minh được từ thư mục** | Đề cương PDF một trang, hạn cuối ngày 2 | Trong `final_project` và ZIP nộp bài đều không có đề cương một trang. Đây là sản phẩm của **mốc ngày 2**. Nếu đã nộp riêng ở mốc đó thì mục này đã được xử lý. |
+
+Các yêu cầu trên nằm ở mục 2, 4 và 5 của đề. Mình đối chiếu nội dung trên PDF báo cáo và đọc trực tiếp thiết lập lề trong bản Word. :codex-file-citation{path="D:/workspace/Master_RoadMap/01_Optimal-Design-For-Mechatronic-Systems/03_exercises/Final Project — Mô phỏng tối ưu thiết kế hệ thống cơ điện tử có ứng dụng AI.pdf" purpose="source"} :codex-file-citation{path="D:/workspace/Master_RoadMap/01_Optimal-Design-For-Mechatronic-Systems/03_exercises/final_project/2670014_NguyenBaVuThach_FinalProject.docx" purpose="source"}
+
+### Phần đã đạt
+
+| Tiêu chí | Bằng chứng trong bài |
+|---|---|
+| **R1, R2, R5 — Hệ thống và mô hình** | Hình 3.1 có phần điện, cơ, cảm biến tốc độ và bộ PI. Hai biến thiết kế có miền và đơn vị. Chương 3 có phương trình, giả định, nguồn thông số và phép kiểm tra tính tay với điện áp 1 V. |
+| **R3 — Hai mục tiêu đối nghịch** | Trên lưới hợp lệ, phương án bám tốt nhất có IAE **0,2444 rad** và tổn hao **483,23 J**. Khi chọn phương án ít tổn hao nhất, tổn hao giảm còn **308,67 J** và IAE tăng lên **1,4426 rad**. Hình 5.1 chứng minh được đánh đổi mà đề nhấn mạnh. |
+| **R4 — Ràng buộc có tác dụng** | Trong 961 thiết kế, **545 bị loại, 416 hợp lệ**. Bảng 5.2 đếm riêng **233** vi phạm điện áp, **166** vi phạm dòng và **251** vi phạm sai số cuối, có tính đến các trường hợp trùng. |
+| **R6 — So sánh AI** | Random Forest và SVR được đánh giá trên cùng **90 mẫu test**, có MAE, R² và biểu đồ dự đoán so với vật lý. SVR đạt R² **0,9904** cho IAE và **0,9982** cho tổn hao đồng. |
+| **R7, R8 — Tối ưu, kiểm chứng và độ nhạy** | Có đủ ba trọng số **0,2 / 0,5 / 0,8**, so sánh với bộ PI ban đầu và kiểm chứng lại bằng mô hình vật lý ở hai bước thời gian. Với \(w=0,5\), tổn hao giảm **5,01%** và IAE tăng **13,11%**. Báo cáo ghi rõ phương án nào do AI đề xuất, phương án nào lấy từ lưới. |
+
+**Cấu trúc báo cáo đạt yêu cầu độ dài.** PDF có **39 trang tổng, 30 trang nội dung chính**. Sáu chương lần lượt dài **2, 7, 6, 5, 8, 2 trang**, đều nằm trong khoảng riêng của đề. Báo cáo có tóm tắt Việt–Anh, mỗi bản có 5 từ khóa, đủ danh mục và **10 tài liệu tham khảo**, trong đó **6 bài tạp chí từ năm 2015 trở đi**. Chương 2 có bảng tổng hợp theo chủ đề và nêu khoảng trống nghiên cứu. :codex-file-citation{path="D:/workspace/Master_RoadMap/01_Optimal-Design-For-Mechatronic-Systems/03_exercises/final_project/2670014_NguyenBaVuThach_FinalProject.pdf" purpose="source"} [Bài báo về điều khiển PI cho động cơ PMDC](https://link.springer.com/article/10.1007/s00521-024-09568-3) · [Bài báo về tối ưu bằng mô hình thay thế](https://academic.oup.com/jcde/article/7/1/44/5809438)
+
+**Ưu tiên trước khi nộp:** hoàn tất liên kết Colab, bổ sung các mục trình bày còn thiếu, rồi sửa lề và xuất PDF lần cuối. Phần mô phỏng hiện tại đã tái lập được.
